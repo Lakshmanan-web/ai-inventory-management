@@ -1,0 +1,312 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Seasonal Analysis Report{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">Seasonal Analysis Report</h1>
+        <div>
+            <button class="btn btn-outline-secondary" onclick="window.print()">
+                <i class="fas fa-print"></i> Print Report
+            </button>
+            <a href="{% url 'forecasting:report_list' %}" class="btn btn-outline-primary">
+                <i class="fas fa-arrow-left"></i> Back to Reports
+            </a>
+        </div>
+    </div>
+
+    <!-- Summary Metrics -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="card-title text-muted">Seasonal Strength</h6>
+                    <h3 class="mb-0 text-primary">0.75</h3>
+                    <small class="text-success">Strong seasonal pattern</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="card-title text-muted">Peak Season</h6>
+                    <h3 class="mb-0 text-success">Q4</h3>
+                    <small class="text-muted">October - December</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="card-title text-muted">Low Season</h6>
+                    <h3 class="mb-0 text-warning">Q1</h3>
+                    <small class="text-muted">January - March</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="card-title text-muted">Seasonal Index</h6>
+                    <h3 class="mb-0 text-info">1.2</h3>
+                    <small class="text-success">20% above average</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Seasonal Pattern Chart -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Seasonal Pattern Analysis</h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center py-5">
+                        <i class="fas fa-chart-line fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">Seasonal pattern chart will be displayed here</p>
+                        <p class="small text-muted">This chart will show monthly/quarterly seasonal indices and trends</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Seasonal Breakdown -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Monthly Seasonal Indices</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Month</th>
+                                    <th>Index</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>January</td>
+                                    <td>0.85</td>
+                                    <td><span class="badge bg-warning">Low</span></td>
+                                </tr>
+                                <tr>
+                                    <td>February</td>
+                                    <td>0.78</td>
+                                    <td><span class="badge bg-warning">Low</span></td>
+                                </tr>
+                                <tr>
+                                    <td>March</td>
+                                    <td>0.92</td>
+                                    <td><span class="badge bg-secondary">Normal</span></td>
+                                </tr>
+                                <tr>
+                                    <td>April</td>
+                                    <td>1.05</td>
+                                    <td><span class="badge bg-info">Above</span></td>
+                                </tr>
+                                <tr>
+                                    <td>May</td>
+                                    <td>1.12</td>
+                                    <td><span class="badge bg-success">High</span></td>
+                                </tr>
+                                <tr>
+                                    <td>June</td>
+                                    <td>1.08</td>
+                                    <td><span class="badge bg-success">High</span></td>
+                                </tr>
+                                <tr>
+                                    <td>July</td>
+                                    <td>1.15</td>
+                                    <td><span class="badge bg-success">High</span></td>
+                                </tr>
+                                <tr>
+                                    <td>August</td>
+                                    <td>1.22</td>
+                                    <td><span class="badge bg-success">High</span></td>
+                                </tr>
+                                <tr>
+                                    <td>September</td>
+                                    <td>1.18</td>
+                                    <td><span class="badge bg-success">High</span></td>
+                                </tr>
+                                <tr>
+                                    <td>October</td>
+                                    <td>1.25</td>
+                                    <td><span class="badge bg-success">Peak</span></td>
+                                </tr>
+                                <tr>
+                                    <td>November</td>
+                                    <td>1.30</td>
+                                    <td><span class="badge bg-success">Peak</span></td>
+                                </tr>
+                                <tr>
+                                    <td>December</td>
+                                    <td>1.35</td>
+                                    <td><span class="badge bg-success">Peak</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Quarterly Performance</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Quarter</th>
+                                    <th>Sales Volume</th>
+                                    <th>Revenue</th>
+                                    <th>Growth</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Q1</td>
+                                    <td>2,450</td>
+                                    <td>$24,500</td>
+                                    <td><span class="text-danger">-15%</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Q2</td>
+                                    <td>3,200</td>
+                                    <td>$32,000</td>
+                                    <td><span class="text-success">+8%</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Q3</td>
+                                    <td>3,800</td>
+                                    <td>$38,000</td>
+                                    <td><span class="text-success">+12%</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Q4</td>
+                                    <td>4,500</td>
+                                    <td>$45,000</td>
+                                    <td><span class="text-success">+18%</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Seasonal Insights -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Seasonal Insights & Recommendations</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Key Findings</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check text-success me-2"></i>Strong seasonal pattern with Q4 peak</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Q1 shows consistent low performance</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Summer months (Q3) show steady growth</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Holiday season drives highest sales</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Recommendations</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-lightbulb text-warning me-2"></i>Increase inventory for Q4 peak season</li>
+                                <li><i class="fas fa-lightbulb text-warning me-2"></i>Develop Q1 promotional campaigns</li>
+                                <li><i class="fas fa-lightbulb text-warning me-2"></i>Optimize pricing strategy for seasonal demand</li>
+                                <li><i class="fas fa-lightbulb text-warning me-2"></i>Plan marketing activities around seasonal peaks</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Seasonal Performance -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Product Seasonal Performance</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Peak Season</th>
+                                    <th>Low Season</th>
+                                    <th>Seasonal Strength</th>
+                                    <th>Avg. Monthly Sales</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Product A</td>
+                                    <td>Q4 (1.4x)</td>
+                                    <td>Q1 (0.7x)</td>
+                                    <td><span class="badge bg-success">Strong</span></td>
+                                    <td>850 units</td>
+                                </tr>
+                                <tr>
+                                    <td>Product B</td>
+                                    <td>Q3 (1.3x)</td>
+                                    <td>Q1 (0.8x)</td>
+                                    <td><span class="badge bg-success">Strong</span></td>
+                                    <td>620 units</td>
+                                </tr>
+                                <tr>
+                                    <td>Product C</td>
+                                    <td>Q2 (1.2x)</td>
+                                    <td>Q4 (0.9x)</td>
+                                    <td><span class="badge bg-info">Moderate</span></td>
+                                    <td>450 units</td>
+                                </tr>
+                                <tr>
+                                    <td>Product D</td>
+                                    <td>Q4 (1.5x)</td>
+                                    <td>Q1 (0.6x)</td>
+                                    <td><span class="badge bg-success">Strong</span></td>
+                                    <td>320 units</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@media print {
+    .btn, .card-header {
+        display: none !important;
+    }
+    .card {
+        border: none !important;
+        box-shadow: none !important;
+    }
+}
+</style>
+{% endblock %} 

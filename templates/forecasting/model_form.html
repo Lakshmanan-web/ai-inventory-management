@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title">{{ title }}</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ form.name.id_for_label }}">Model Name</label>
+                                    {{ form.name }}
+                                    {% if form.name.errors %}
+                                        <div class="text-danger">
+                                            {{ form.name.errors }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ form.model_type.id_for_label }}">Model Type</label>
+                                    {{ form.model_type }}
+                                    {% if form.model_type.errors %}
+                                        <div class="text-danger">
+                                            {{ form.model_type.errors }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ form.product.id_for_label }}">Product</label>
+                                    {{ form.product }}
+                                    {% if form.product.errors %}
+                                        <div class="text-danger">
+                                            {{ form.product.errors }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ form.forecast_horizon.id_for_label }}">Forecast Horizon (days)</label>
+                                    {{ form.forecast_horizon }}
+                                    {% if form.forecast_horizon.errors %}
+                                        <div class="text-danger">
+                                            {{ form.forecast_horizon.errors }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ form.training_period.id_for_label }}">Training Period (days)</label>
+                                    {{ form.training_period }}
+                                    {% if form.training_period.errors %}
+                                        <div class="text-danger">
+                                            {{ form.training_period.errors }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ form.is_active.id_for_label }}">
+                                        {{ form.is_active }}
+                                        Active Model
+                                    </label>
+                                    {% if form.is_active.errors %}
+                                        <div class="text-danger">
+                                            {{ form.is_active.errors }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="{{ form.description.id_for_label }}">Description</label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                                <div class="text-danger">
+                                    {{ form.description.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group">
+                            <label for="{{ form.parameters.id_for_label }}">Model Parameters (JSON)</label>
+                            {{ form.parameters }}
+                            {% if form.parameters.errors %}
+                                <div class="text-danger">
+                                    {{ form.parameters.errors }}
+                                </div>
+                            {% endif %}
+                            <small class="form-text text-muted">Enter model parameters as JSON format</small>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Save Model
+                            </button>
+                            <a href="{% url 'forecasting:model_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-group {
+        margin-bottom: 1rem;
+    }
+    
+    .form-control, .form-select {
+        border-radius: 0.375rem;
+        border: 1px solid #ced4da;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #86b7fe;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+    
+    .form-actions {
+        margin-top: 2rem;
+        padding-top: 1rem;
+        border-top: 1px solid #dee2e6;
+    }
+    
+    .btn {
+        margin-right: 0.5rem;
+    }
+</style>
+{% endblock %} 

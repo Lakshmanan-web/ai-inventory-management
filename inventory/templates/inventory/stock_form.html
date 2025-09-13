@@ -1,0 +1,436 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.form-group {
+    margin-bottom: 1.5rem;
+}
+.validation-error {
+    color: #dc3545;
+    font-size: 0.875em;
+    margin-top: 0.25rem;
+}
+.validation-success {
+    color: #198754;
+    font-size: 0.875em;
+    margin-top: 0.25rem;
+}
+.field-invalid {
+    border-color: #dc3545;
+    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+}
+.field-valid {
+    border-color: #198754;
+    box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.25);
+}
+.quantity-indicator {
+    font-size: 0.875em;
+    margin-top: 0.25rem;
+}
+.stock-preview {
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 0.375rem;
+    padding: 1rem;
+    margin-top: 1rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="fas fa-{% if stock %}edit{% else %}plus{% endif %}"></i>
+                        {{ title }}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" id="stockForm" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- Product Selection -->
+                        <div class="form-group">
+                            <label for="{{ form.product.id_for_label }}" class="form-label required">
+                                <i class="fas fa-box"></i> Product
+                            </label>
+                            {{ form.product }}
+                            <div id="product-error" class="validation-error"></div>
+                            {% if form.product.errors %}
+                                <div class="validation-error">
+                                    {% for error in form.product.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div id="product-info" class="stock-preview" style="display: none;">
+                                <h6>Product Information:</h6>
+                                <div id="product-details"></div>
+                            </div>
+                        </div>
+
+                        <!-- Quantity -->
+                        <div class="form-group">
+                            <label for="{{ form.quantity.id_for_label }}" class="form-label required">
+                                <i class="fas fa-calculator"></i> Quantity
+                            </label>
+                            {{ form.quantity }}
+                            <div id="quantity-error" class="validation-error"></div>
+                            <div id="quantity-success" class="validation-success"></div>
+                            <div id="quantity-indicator" class="quantity-indicator"></div>
+                            {% if form.quantity.errors %}
+                                <div class="validation-error">
+                                    {% for error in form.quantity.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Expiry Date -->
+                        <div class="form-group">
+                            <label for="{{ form.expiry_date.id_for_label }}" class="form-label">
+                                <i class="fas fa-calendar-alt"></i> Expiry Date
+                            </label>
+                            {{ form.expiry_date }}
+                            <div id="expiry-error" class="validation-error"></div>
+                            <div id="expiry-warning" class="text-warning" style="font-size: 0.875em; margin-top: 0.25rem;"></div>
+                            {% if form.expiry_date.errors %}
+                                <div class="validation-error">
+                                    {% for error in form.expiry_date.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <small class="form-text text-muted">Leave empty if product doesn't expire</small>
+                        </div>
+
+                        <!-- Batch Number -->
+                        <div class="form-group">
+                            <label for="{{ form.batch_number.id_for_label }}" class="form-label">
+                                <i class="fas fa-barcode"></i> Batch Number
+                            </label>
+                            {{ form.batch_number }}
+                            <div id="batch-error" class="validation-error"></div>
+                            {% if form.batch_number.errors %}
+                                <div class="validation-error">
+                                    {% for error in form.batch_number.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <small class="form-text text-muted">Optional: Enter batch or lot number for tracking</small>
+                        </div>
+
+                        <!-- Location -->
+                        <div class="form-group">
+                            <label for="{{ form.location.id_for_label }}" class="form-label">
+                                <i class="fas fa-map-marker-alt"></i> Storage Location
+                            </label>
+                            {{ form.location }}
+                            <div id="location-error" class="validation-error"></div>
+                            {% if form.location.errors %}
+                                <div class="validation-error">
+                                    {% for error in form.location.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <small class="form-text text-muted">Optional: Specify warehouse location, shelf, etc.</small>
+                        </div>
+
+                        <!-- Form Errors -->
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {% for error in form.non_field_errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <!-- Stock Summary -->
+                        <div id="stock-summary" class="stock-preview" style="display: none;">
+                            <h6><i class="fas fa-info-circle"></i> Stock Summary</h6>
+                            <div id="summary-content"></div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{% url 'inventory:stock_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Stock List
+                            </a>
+                            <div>
+                                <button type="button" id="validateBtn" class="btn btn-outline-primary me-2">
+                                    <i class="fas fa-check-circle"></i> Validate
+                                </button>
+                                <button type="submit" id="submitBtn" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> 
+                                    {% if stock %}Update Stock{% else %}Add Stock{% endif %}
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('stockForm');
+    const productSelect = document.getElementById('id_product');
+    const quantityInput = document.getElementById('id_quantity');
+    const expiryInput = document.getElementById('id_expiry_date');
+    const batchInput = document.getElementById('id_batch_number');
+    const locationInput = document.getElementById('id_location');
+    const validateBtn = document.getElementById('validateBtn');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    let productData = {};
+    
+    // Load product data
+    function loadProductData() {
+        fetch('/inventory/api/products/')
+            .then(response => response.json())
+            .then(data => {
+                productData = {};
+                data.forEach(product => {
+                    productData[product.id] = product;
+                });
+            })
+            .catch(error => console.error('Error loading product data:', error));
+    }
+    
+    // Real-time validation functions
+    function validateQuantity() {
+        const quantity = parseFloat(quantityInput.value);
+        const errorDiv = document.getElementById('quantity-error');
+        const successDiv = document.getElementById('quantity-success');
+        const indicatorDiv = document.getElementById('quantity-indicator');
+        
+        errorDiv.textContent = '';
+        successDiv.textContent = '';
+        indicatorDiv.textContent = '';
+        quantityInput.classList.remove('field-invalid', 'field-valid');
+        
+        if (quantityInput.value === '') {
+            errorDiv.textContent = 'Quantity is required.';
+            quantityInput.classList.add('field-invalid');
+            return false;
+        }
+        
+        if (isNaN(quantity) || quantity < 0) {
+            errorDiv.textContent = 'Quantity cannot be negative.';
+            quantityInput.classList.add('field-invalid');
+            return false;
+        }
+        
+        if (quantity > 999999) {
+            errorDiv.textContent = 'Quantity cannot exceed 999,999 units.';
+            quantityInput.classList.add('field-invalid');
+            return false;
+        }
+        
+        quantityInput.classList.add('field-valid');
+        successDiv.textContent = 'Valid quantity';
+        
+        // Show quantity indicator
+        if (quantity <= 10) {
+            indicatorDiv.innerHTML = '<i class="fas fa-exclamation-triangle text-warning"></i> Low quantity';
+        } else if (quantity <= 100) {
+            indicatorDiv.innerHTML = '<i class="fas fa-info-circle text-info"></i> Moderate quantity';
+        } else {
+            indicatorDiv.innerHTML = '<i class="fas fa-check-circle text-success"></i> Good quantity';
+        }
+        
+        return true;
+    }
+    
+    function validateExpiryDate() {
+        const expiryDate = expiryInput.value;
+        const errorDiv = document.getElementById('expiry-error');
+        const warningDiv = document.getElementById('expiry-warning');
+        
+        errorDiv.textContent = '';
+        warningDiv.textContent = '';
+        expiryInput.classList.remove('field-invalid', 'field-valid');
+        
+        if (expiryDate) {
+            const today = new Date();
+            const expiry = new Date(expiryDate);
+            
+            if (expiry < today) {
+                errorDiv.textContent = 'Expiry date cannot be in the past.';
+                expiryInput.classList.add('field-invalid');
+                return false;
+            }
+            
+            // Check if expiring soon (within 30 days)
+            const thirtyDaysFromNow = new Date();
+            thirtyDaysFromNow.setDate(today.getDate() + 30);
+            
+            if (expiry <= thirtyDaysFromNow) {
+                warningDiv.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Product will expire within 30 days';
+            }
+            
+            expiryInput.classList.add('field-valid');
+        }
+        
+        return true;
+    }
+    
+    function validateProduct() {
+        const productId = productSelect.value;
+        const errorDiv = document.getElementById('product-error');
+        const infoDiv = document.getElementById('product-info');
+        const detailsDiv = document.getElementById('product-details');
+        
+        errorDiv.textContent = '';
+        productSelect.classList.remove('field-invalid', 'field-valid');
+        infoDiv.style.display = 'none';
+        
+        if (!productId) {
+            errorDiv.textContent = 'Please select a product.';
+            productSelect.classList.add('field-invalid');
+            return false;
+        }
+        
+        const product = productData[productId];
+        if (product) {
+            if (!product.is_active) {
+                errorDiv.textContent = 'Cannot add stock for inactive products.';
+                productSelect.classList.add('field-invalid');
+                return false;
+            }
+            
+            productSelect.classList.add('field-valid');
+            
+            // Show product information
+            detailsDiv.innerHTML = `
+                <div class="row">
+                    <div class="col-md-6">
+                        <strong>SKU:</strong> ${product.sku}<br>
+                        <strong>Category:</strong> ${product.category_name || 'N/A'}<br>
+                        <strong>Unit Price:</strong> $${product.unit_price}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Reorder Level:</strong> ${product.reorder_level}<br>
+                        <strong>Current Stock:</strong> ${product.current_stock || 0}<br>
+                        <strong>Status:</strong> <span class="badge bg-${product.is_active ? 'success' : 'danger'}">${product.is_active ? 'Active' : 'Inactive'}</span>
+                    </div>
+                </div>
+            `;
+            infoDiv.style.display = 'block';
+        }
+        
+        return true;
+    }
+    
+    function updateStockSummary() {
+        const productId = productSelect.value;
+        const quantity = parseFloat(quantityInput.value);
+        const summaryDiv = document.getElementById('stock-summary');
+        const contentDiv = document.getElementById('summary-content');
+        
+        if (productId && !isNaN(quantity) && quantity >= 0) {
+            const product = productData[productId];
+            if (product) {
+                const currentStock = product.current_stock || 0;
+                const newTotal = currentStock + quantity;
+                const reorderLevel = product.reorder_level;
+                
+                let statusClass = 'success';
+                let statusText = 'Good Stock Level';
+                
+                if (newTotal <= 0) {
+                    statusClass = 'danger';
+                    statusText = 'Out of Stock';
+                } else if (newTotal <= reorderLevel) {
+                    statusClass = 'warning';
+                    statusText = 'Low Stock Level';
+                }
+                
+                contentDiv.innerHTML = `
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>Current Stock:</strong> ${currentStock}<br>
+                            <strong>Adding:</strong> +${quantity}<br>
+                            <strong>New Total:</strong> <span class="text-${statusClass}">${newTotal}</span>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Reorder Level:</strong> ${reorderLevel}<br>
+                            <strong>Status:</strong> <span class="badge bg-${statusClass}">${statusText}</span>
+                        </div>
+                    </div>
+                `;
+                summaryDiv.style.display = 'block';
+            }
+        } else {
+            summaryDiv.style.display = 'none';
+        }
+    }
+    
+    function validateForm() {
+        const isProductValid = validateProduct();
+        const isQuantityValid = validateQuantity();
+        const isExpiryValid = validateExpiryDate();
+        
+        updateStockSummary();
+        
+        return isProductValid && isQuantityValid && isExpiryValid;
+    }
+    
+    // Event listeners
+    productSelect.addEventListener('change', function() {
+        validateProduct();
+        updateStockSummary();
+    });
+    
+    quantityInput.addEventListener('input', function() {
+        validateQuantity();
+        updateStockSummary();
+    });
+    
+    expiryInput.addEventListener('change', validateExpiryDate);
+    
+    validateBtn.addEventListener('click', function() {
+        const isValid = validateForm();
+        if (isValid) {
+            alert('Form validation passed! Ready to submit.');
+        } else {
+            alert('Please fix the validation errors before submitting.');
+        }
+    });
+    
+    form.addEventListener('submit', function(e) {
+        if (!validateForm()) {
+            e.preventDefault();
+            alert('Please fix all validation errors before submitting.');
+        }
+    });
+    
+    // Load product data on page load
+    loadProductData();
+});
+</script>
+
+{% if stock %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(function() {
+        if (typeof validateForm === 'function') {
+            validateForm();
+        }
+    }, 500);
+});
+</script>
+{% endif %}
+
+{% endblock %}

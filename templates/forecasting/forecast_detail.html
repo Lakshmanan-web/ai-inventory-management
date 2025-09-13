@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ forecast.product.name }} - Forecast Details{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="card-title">Forecast Details</h4>
+                    <div class="btn-group" role="group">
+                        <a href="{% url 'forecasting:forecast_edit' forecast.pk %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <a href="{% url 'forecasting:forecast_delete' forecast.pk %}" class="btn btn-outline-danger">
+                            <i class="fas fa-trash"></i> Delete
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Forecast Information</h5>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong>Product:</strong></td>
+                                    <td>{{ forecast.product.name }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Forecast Date:</strong></td>
+                                    <td>{{ forecast.forecast_date|date:"F d, Y" }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Horizon:</strong></td>
+                                    <td>{{ forecast.forecast_horizon }} days</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Model Used:</strong></td>
+                                    <td>{{ forecast.model.name }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Status:</strong></td>
+                                    <td>
+                                        {% if forecast.is_active %}
+                                            <span class="badge bg-success">Active</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Inactive</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Created:</strong></td>
+                                    <td>{{ forecast.created_at|date:"F d, Y H:i" }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Prediction Details</h5>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong>Predicted Quantity:</strong></td>
+                                    <td><span class="h4 text-primary">{{ forecast.predicted_quantity }}</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Confidence Level:</strong></td>
+                                    <td>
+                                        {% if forecast.confidence_level >= 80 %}
+                                            <span class="badge bg-success">{{ forecast.confidence_level }}%</span>
+                                        {% elif forecast.confidence_level >= 60 %}
+                                            <span class="badge bg-warning">{{ forecast.confidence_level }}%</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">{{ forecast.confidence_level }}%</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Lower Bound:</strong></td>
+                                    <td>{{ forecast.lower_bound }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Upper Bound:</strong></td>
+                                    <td>{{ forecast.upper_bound }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Range:</strong></td>
+                                    <td>{{ forecast.upper_bound|add:"-"|add:forecast.lower_bound }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    {% if forecast.notes %}
+                    <hr>
+                    <div class="row">
+                        <div class="col-12">
+                            <h5>Notes</h5>
+                            <p>{{ forecast.notes }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <hr>
+                    
+                    <div class="row">
+                        <div class="col-12">
+                            <h5>Forecast Visualization</h5>
+                            <div class="alert alert-info">
+                                <i class="fas fa-chart-line"></i>
+                                <strong>Chart Placeholder:</strong> This area would display a chart showing the forecast trend, 
+                                historical data, and confidence intervals.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .table-borderless td {
+        border: none;
+        padding: 0.5rem 0;
+    }
+    
+    .badge {
+        font-size: 0.75em;
+    }
+    
+    .btn-group .btn {
+        margin-right: 0.25rem;
+    }
+    
+    .btn-group .btn:last-child {
+        margin-right: 0;
+    }
+    
+    .h4.text-primary {
+        font-weight: bold;
+    }
+</style>
+{% endblock %} 

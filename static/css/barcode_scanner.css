@@ -1,0 +1,595 @@
+/**
+ * Barcode Scanner Styles
+ * CSS for barcode scanning modal and camera preview
+ */
+
+/* Scanner Container */
+.scanner-container {
+    position: relative;
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+/* Scanner Preview */
+.scanner-preview {
+    position: relative;
+    width: 100%;
+    height: 400px;
+    background: #000;
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.scanner-preview video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.scanner-preview canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* Scanner Overlay */
+.scanner-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: 10;
+}
+
+/* Scanning Line Animation */
+.scanner-line {
+    position: absolute;
+    left: 20%;
+    right: 20%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #00ff00, transparent);
+    animation: scanLine 2s linear infinite;
+    box-shadow: 0 0 10px #00ff00;
+}
+
+@keyframes scanLine {
+    0% {
+        top: 20%;
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.8;
+    }
+    100% {
+        top: 80%;
+        opacity: 1;
+    }
+}
+
+/* Scanner Corners */
+.scanner-corners {
+    position: absolute;
+    top: 15%;
+    left: 15%;
+    right: 15%;
+    bottom: 15%;
+}
+
+.corner {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    border: 3px solid #00ff00;
+    box-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+}
+
+.corner.top-left {
+    top: 0;
+    left: 0;
+    border-right: none;
+    border-bottom: none;
+    border-top-left-radius: 8px;
+}
+
+.corner.top-right {
+    top: 0;
+    right: 0;
+    border-left: none;
+    border-bottom: none;
+    border-top-right-radius: 8px;
+}
+
+.corner.bottom-left {
+    bottom: 0;
+    left: 0;
+    border-right: none;
+    border-top: none;
+    border-bottom-left-radius: 8px;
+}
+
+.corner.bottom-right {
+    bottom: 0;
+    right: 0;
+    border-left: none;
+    border-top: none;
+    border-bottom-right-radius: 8px;
+}
+
+/* Scanner Status */
+.scanner-status {
+    text-align: center;
+}
+
+.scanner-status .alert {
+    margin-bottom: 0;
+    border-radius: 8px;
+}
+
+/* Modal Customizations */
+#barcodeScannerModal .modal-dialog {
+    max-width: 700px;
+}
+
+#barcodeScannerModal .modal-content {
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+#barcodeScannerModal .modal-header {
+    background: linear-gradient(135deg, #007bff, #0056b3);
+    color: white;
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+    border-bottom: none;
+}
+
+#barcodeScannerModal .modal-header .btn-close {
+    filter: invert(1);
+}
+
+#barcodeScannerModal .modal-body {
+    padding: 2rem;
+    background: #f8f9fa;
+}
+
+#barcodeScannerModal .modal-footer {
+    background: #f8f9fa;
+    border-top: 1px solid #dee2e6;
+    border-bottom-left-radius: 12px;
+    border-bottom-right-radius: 12px;
+}
+
+/* Barcode Input Group */
+.input-group .btn {
+    border-left: none;
+}
+
+.input-group .form-control:focus + .btn {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+/* Scanner Button Styles */
+#scan-barcode-btn {
+    transition: all 0.3s ease;
+}
+
+#scan-barcode-btn:hover {
+    background-color: #0056b3;
+    border-color: #0056b3;
+    color: white;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+#scan-barcode-btn:active {
+    transform: translateY(0);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    #barcodeScannerModal .modal-dialog {
+        margin: 0.5rem;
+        max-width: calc(100% - 1rem);
+    }
+    
+    .scanner-preview {
+        height: 300px;
+    }
+    
+    #barcodeScannerModal .modal-body {
+        padding: 1rem;
+    }
+    
+    .corner {
+        width: 20px;
+        height: 20px;
+        border-width: 2px;
+    }
+}
+
+@media (max-width: 576px) {
+    .scanner-preview {
+        height: 250px;
+    }
+    
+    .scanner-corners {
+        top: 10%;
+        left: 10%;
+        right: 10%;
+        bottom: 10%;
+    }
+}
+
+/* Loading Animation */
+.scanner-loading {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: white;
+    text-align: center;
+    z-index: 20;
+}
+
+.scanner-loading .spinner-border {
+    width: 3rem;
+    height: 3rem;
+    border-width: 0.3em;
+    color: #00ff00;
+}
+
+/* Success Animation */
+.barcode-detected {
+    animation: barcodeSuccess 0.5s ease-in-out;
+}
+
+@keyframes barcodeSuccess {
+    0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(0, 255, 0, 0.7);
+    }
+    50% {
+        transform: scale(1.05);
+        box-shadow: 0 0 0 20px rgba(0, 255, 0, 0);
+    }
+    100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(0, 255, 0, 0);
+    }
+}
+
+/* Flashlight Button */
+#toggle-flashlight {
+    transition: all 0.3s ease;
+}
+
+#toggle-flashlight:hover {
+    background-color: #ffc107;
+    border-color: #ffc107;
+    color: #000;
+}
+
+/* Accessibility */
+.scanner-preview:focus {
+    outline: 2px solid #007bff;
+    outline-offset: 2px;
+}
+
+/* Dark Mode Support */
+@media (prefers-color-scheme: dark) {
+    #barcodeScannerModal .modal-content {
+        background-color: #2d3748;
+        color: #e2e8f0;
+    }
+    
+    #barcodeScannerModal .modal-body {
+        background-color: #2d3748;
+    }
+    
+    #barcodeScannerModal .modal-footer {
+        background-color: #2d3748;
+        border-top-color: #4a5568;
+    }
+    
+    .scanner-status .alert-info {
+        background-color: #2b6cb0;
+        border-color: #2c5282;
+        color: #bee3f8;
+    }
+}
+
+/* External Scanner Styles */
+.external-scanner-notification {
+    animation: slideInRight 0.3s ease-out;
+}
+
+@keyframes slideInRight {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+#toggle-external-scanner {
+    transition: all 0.3s ease;
+    border-left: none;
+}
+
+#toggle-external-scanner:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+#toggle-external-scanner.btn-outline-danger {
+    border-color: #dc3545;
+    color: #dc3545;
+}
+
+#toggle-external-scanner.btn-outline-danger:hover {
+    background-color: #dc3545;
+    color: white;
+}
+
+/* Input group styling for barcode field */
+.input-group .form-control:not(:last-child) {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.input-group .btn:not(:first-child):not(:last-child) {
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+}
+
+.input-group .btn:last-child {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    border-left: none;
+}
+
+/* Smartphone Scanner Styles */
+.qr-container {
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 10px;
+    border: 2px dashed #dee2e6;
+    min-height: 250px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.qr-code-wrapper {
+    text-align: center;
+}
+
+.qr-code-image {
+    max-width: 200px;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    background: white;
+    padding: 10px;
+}
+
+.qr-instructions {
+    margin: 15px 0 10px;
+    font-weight: 500;
+    color: #495057;
+}
+
+.connection-url {
+    font-size: 0.8em;
+    color: #6c757d;
+    word-break: break-all;
+    margin-top: 10px;
+    padding: 8px;
+    background: #e9ecef;
+    border-radius: 4px;
+    font-family: monospace;
+}
+
+.connection-status-panel {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 10px;
+    border: 1px solid #dee2e6;
+}
+
+.status-display {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px;
+    background: white;
+    border-radius: 8px;
+    border: 1px solid #dee2e6;
+}
+
+.status-indicator {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.status-indicator.waiting {
+    background: #ffc107;
+    animation: pulse 2s infinite;
+}
+
+.status-indicator.connected {
+    background: #28a745;
+    animation: pulse 2s infinite;
+}
+
+.status-indicator.disconnected {
+    background: #dc3545;
+}
+
+@keyframes pulse {
+    0% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.7;
+        transform: scale(1.1);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.status-text {
+    font-weight: 500;
+    color: #495057;
+}
+
+.status-text.success {
+    color: #28a745;
+}
+
+.status-text.warning {
+    color: #ffc107;
+}
+
+.status-text.error {
+    color: #dc3545;
+}
+
+/* Smartphone notification styles */
+.smartphone-notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #28a745;
+    color: white;
+    padding: 15px 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 1050;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 350px;
+    animation: slideInRight 0.3s ease;
+}
+
+.smartphone-notification.success {
+    background: #28a745;
+}
+
+.smartphone-notification.error {
+    background: #dc3545;
+}
+
+.smartphone-notification.warning {
+    background: #ffc107;
+    color: #212529;
+}
+
+.smartphone-notification.info {
+    background: #17a2b8;
+}
+
+.notification-icon {
+    font-size: 1.2em;
+    flex-shrink: 0;
+}
+
+.notification-message {
+    flex: 1;
+    font-weight: 500;
+}
+
+/* Smartphone scanner button styles */
+#smartphone-scanner-toggle {
+    transition: all 0.3s ease;
+}
+
+#smartphone-scanner-toggle:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
+}
+
+#smartphone-scanner-toggle.active {
+    background-color: #28a745;
+    border-color: #28a745;
+    color: white;
+}
+
+/* Modal enhancements */
+#smartphoneScannerModal .modal-header {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+    border-bottom: none;
+}
+
+#smartphoneScannerModal .modal-header .btn-close {
+    filter: invert(1);
+}
+
+#smartphoneScannerModal .modal-body {
+    padding: 2rem;
+}
+
+#smartphoneScannerModal .alert-info {
+    border-left: 4px solid #17a2b8;
+    background: #f8f9fa;
+    border-color: #bee5eb;
+}
+
+/* Responsive design for smartphone scanner */
+@media (max-width: 768px) {
+    .qr-container {
+        min-height: 200px;
+        padding: 15px;
+    }
+    
+    .qr-code-image {
+        max-width: 150px;
+    }
+    
+    .connection-status-panel {
+        margin-top: 20px;
+        padding: 15px;
+    }
+    
+    .smartphone-notification {
+        right: 10px;
+        left: 10px;
+        max-width: none;
+    }
+    
+    #smartphoneScannerModal .modal-body {
+        padding: 1rem;
+    }
+}
+
+/* Print Styles */
+@media print {
+    #barcodeScannerModal,
+    .barcode-scanner-modal,
+    .scanner-overlay,
+    .scanner-notification,
+    .external-scanner-notification,
+    .smartphone-notification {
+        display: none !important;
+    }
+}

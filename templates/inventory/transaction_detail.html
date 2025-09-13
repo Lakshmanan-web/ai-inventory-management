@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block title %}Transaction Detail - AI Inventory Management{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">
+                <i class="fas fa-exchange-alt me-2"></i>
+                Transaction Detail
+            </h1>
+            <div>
+                <a href="{% url 'inventory:transaction_edit' transaction.pk %}" class="btn btn-outline-primary">
+                    <i class="fas fa-edit me-2"></i>
+                    Edit
+                </a>
+                <a href="{% url 'inventory:transaction_list' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>
+                    Back to Transactions
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Transaction Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Transaction ID:</strong> #{{ transaction.pk }}</p>
+                        <p><strong>Product:</strong> 
+                            <a href="{% url 'inventory:product_detail' transaction.product.pk %}">
+                                {{ transaction.product.name }}
+                            </a>
+                        </p>
+                        <p><strong>Type:</strong> 
+                            <span class="badge bg-{% if transaction.transaction_type == 'in' %}success{% elif transaction.transaction_type == 'out' %}danger{% else %}info{% endif %}">
+                                {{ transaction.get_transaction_type_display }}
+                            </span>
+                        </p>
+                        <p><strong>Quantity:</strong> {{ transaction.quantity }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Unit Price:</strong> ${{ transaction.unit_price }}</p>
+                        <p><strong>Total Amount:</strong> ${{ transaction.total_amount }}</p>
+                        <p><strong>Reference Number:</strong> {{ transaction.reference_number|default:"N/A" }}</p>
+                        <p><strong>Created By:</strong> {{ transaction.created_by.get_full_name|default:transaction.created_by.username }}</p>
+                    </div>
+                </div>
+                
+                {% if transaction.notes %}
+                <div class="mt-3">
+                    <p><strong>Notes:</strong></p>
+                    <p class="text-muted">{{ transaction.notes }}</p>
+                </div>
+                {% endif %}
+                
+                <div class="mt-3">
+                    <p><strong>Created:</strong> {{ transaction.created_at|date:"F j, Y g:i A" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-chart-line me-2"></i>
+                    Impact Analysis
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-3">
+                    <i class="fas fa-{% if transaction.transaction_type == 'in' %}plus-circle text-success{% elif transaction.transaction_type == 'out' %}minus-circle text-danger{% else %}exchange-alt text-info{% endif %}" style="font-size: 3rem;"></i>
+                </div>
+                
+                <div class="row text-center">
+                    <div class="col-6">
+                        <h6 class="text-muted">Stock Change</h6>
+                        <p class="fw-bold {% if transaction.transaction_type == 'in' %}text-success{% elif transaction.transaction_type == 'out' %}text-danger{% else %}text-info{% endif %}">
+                            {% if transaction.transaction_type == 'in' %}+{% endif %}{{ transaction.quantity }}
+                        </p>
+                    </div>
+                    <div class="col-6">
+                        <h6 class="text-muted">Value</h6>
+                        <p class="fw-bold">${{ transaction.total_amount }}</p>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="alert alert-info">
+                    <h6><i class="fas fa-info-circle me-2"></i>Current Stock:</h6>
+                    <p class="mb-0">{{ transaction.product.current_stock }} units</p>
+                </div>
+                
+                <div class="alert alert-warning">
+                    <h6><i class="fas fa-exclamation-triangle me-2"></i>Reorder Level:</h6>
+                    <p class="mb-0">{{ transaction.product.reorder_level }} units</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

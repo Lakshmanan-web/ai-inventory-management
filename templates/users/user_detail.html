@@ -1,0 +1,262 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ user_detail.get_full_name|default:user_detail.username }} - User Details{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">
+                <i class="fas fa-user me-2"></i>
+                User Details
+            </h1>
+            <div class="btn-group" role="group">
+                <a href="{% url 'users:user_list' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>
+                    Back to Users
+                </a>
+                <a href="{% url 'users:user_edit' user_detail.pk %}" class="btn btn-warning">
+                    <i class="fas fa-edit me-2"></i>
+                    Edit User
+                </a>
+                <a href="{% url 'users:user_delete' user_detail.pk %}" class="btn btn-danger">
+                    <i class="fas fa-trash me-2"></i>
+                    Delete User
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                {% if user_detail.profile_picture %}
+                    <img src="{{ user_detail.profile_picture.url }}" alt="Profile Picture" 
+                         class="rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover;">
+                {% else %}
+                    <div class="bg-light rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                         style="width: 150px; height: 150px;">
+                        <i class="fas fa-user fa-4x text-muted"></i>
+                    </div>
+                {% endif %}
+                <h4 class="card-title">{{ user_detail.get_full_name|default:user_detail.username }}</h4>
+                <p class="text-muted">{{ user_detail.get_role_display }}</p>
+                <div class="d-flex justify-content-center">
+                    {% if user_detail.is_active %}
+                        <span class="badge bg-success fs-6">Active</span>
+                    {% else %}
+                        <span class="badge bg-secondary fs-6">Inactive</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-chart-bar me-2"></i>
+                    Quick Stats
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <div class="border-end">
+                            <h5 class="text-primary mb-0">{{ user_detail.date_joined|timesince }}</h5>
+                            <small class="text-muted">Member Since</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <h5 class="text-success mb-0">{{ user_detail.last_login|timesince|default:"Never" }}</h5>
+                        <small class="text-muted">Last Login</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Personal Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-sm-3">
+                        <strong>Username:</strong>
+                    </div>
+                    <div class="col-sm-9">
+                        {{ user_detail.username }}
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-sm-3">
+                        <strong>Email:</strong>
+                    </div>
+                    <div class="col-sm-9">
+                        <a href="mailto:{{ user_detail.email }}" class="text-decoration-none">
+                            {{ user_detail.email }}
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-sm-3">
+                        <strong>Full Name:</strong>
+                    </div>
+                    <div class="col-sm-9">
+                        {{ user_detail.get_full_name|default:"-" }}
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-sm-3">
+                        <strong>Role:</strong>
+                    </div>
+                    <div class="col-sm-9">
+                        <span class="badge bg-{% if user_detail.role == 'admin' %}danger{% elif user_detail.role == 'manager' %}warning{% elif user_detail.role == 'staff' %}info{% else %}secondary{% endif %} fs-6">
+                            {{ user_detail.get_role_display }}
+                        </span>
+                    </div>
+                </div>
+                
+                {% if user_detail.phone_number %}
+                <div class="row mb-3">
+                    <div class="col-sm-3">
+                        <strong>Phone:</strong>
+                    </div>
+                    <div class="col-sm-9">
+                        <a href="tel:{{ user_detail.phone_number }}" class="text-decoration-none">
+                            {{ user_detail.phone_number }}
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% if user_detail.address %}
+                <div class="row mb-3">
+                    <div class="col-sm-3">
+                        <strong>Address:</strong>
+                    </div>
+                    <div class="col-sm-9">
+                        {{ user_detail.address|linebreaks }}
+                    </div>
+                </div>
+                {% endif %}
+                
+                <div class="row mb-3">
+                    <div class="col-sm-3">
+                        <strong>Date Joined:</strong>
+                    </div>
+                    <div class="col-sm-9">
+                        {{ user_detail.date_joined|date:"F d, Y g:i A" }}
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-sm-3">
+                        <strong>Last Login:</strong>
+                    </div>
+                    <div class="col-sm-9">
+                        {% if user_detail.last_login %}
+                            {{ user_detail.last_login|date:"F d, Y g:i A" }}
+                        {% else %}
+                            <span class="text-muted">Never logged in</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-sm-3">
+                        <strong>Status:</strong>
+                    </div>
+                    <div class="col-sm-9">
+                        {% if user_detail.is_active %}
+                            <span class="badge bg-success">Active</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Inactive</span>
+                        {% endif %}
+                        {% if user_detail.is_staff %}
+                            <span class="badge bg-info ms-2">Staff</span>
+                        {% endif %}
+                        {% if user_detail.is_superuser %}
+                            <span class="badge bg-danger ms-2">Superuser</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-shield-alt me-2"></i>
+                    Permissions & Access
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Role Permissions:</h6>
+                        <ul class="list-unstyled">
+                            {% if user_detail.role == 'admin' %}
+                                <li><i class="fas fa-check text-success me-2"></i>Full system access</li>
+                                <li><i class="fas fa-check text-success me-2"></i>User management</li>
+                                <li><i class="fas fa-check text-success me-2"></i>System configuration</li>
+                                <li><i class="fas fa-check text-success me-2"></i>All reports and analytics</li>
+                            {% elif user_detail.role == 'manager' %}
+                                <li><i class="fas fa-check text-success me-2"></i>Inventory management</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Reports and analytics</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Forecasting tools</li>
+                                <li><i class="fas fa-times text-danger me-2"></i>User management</li>
+                            {% elif user_detail.role == 'staff' %}
+                                <li><i class="fas fa-check text-success me-2"></i>Basic inventory operations</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Product management</li>
+                                <li><i class="fas fa-times text-danger me-2"></i>Advanced reports</li>
+                                <li><i class="fas fa-times text-danger me-2"></i>User management</li>
+                            {% else %}
+                                <li><i class="fas fa-check text-success me-2"></i>View-only access</li>
+                                <li><i class="fas fa-times text-danger me-2"></i>No editing permissions</li>
+                                <li><i class="fas fa-times text-danger me-2"></i>No user management</li>
+                                <li><i class="fas fa-times text-danger me-2"></i>Limited reports</li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Account Status:</h6>
+                        <ul class="list-unstyled">
+                            <li>
+                                {% if user_detail.is_active %}
+                                    <i class="fas fa-check text-success me-2"></i>Account is active
+                                {% else %}
+                                    <i class="fas fa-times text-danger me-2"></i>Account is inactive
+                                {% endif %}
+                            </li>
+                            <li>
+                                {% if user_detail.email %}
+                                    <i class="fas fa-check text-success me-2"></i>Email verified
+                                {% else %}
+                                    <i class="fas fa-times text-danger me-2"></i>No email provided
+                                {% endif %}
+                            </li>
+                            <li>
+                                {% if user_detail.last_login %}
+                                    <i class="fas fa-check text-success me-2"></i>Has logged in
+                                {% else %}
+                                    <i class="fas fa-exclamation text-warning me-2"></i>Never logged in
+                                {% endif %}
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

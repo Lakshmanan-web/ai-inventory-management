@@ -1,0 +1,231 @@
+{% extends 'base.html' %}
+{% load inventory_extras %}
+
+{% block title %}Confirm Import - AI Inventory Management{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">
+                <i class="fas fa-robot me-2"></i>
+                AI-Powered Import Confirmation
+            </h1>
+            <a href="{% url 'inventory:product_import_excel' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-2"></i>
+                Back to Upload
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-magic me-2"></i>
+                    AI Column Detection Results
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Our AI has detected and mapped your Excel columns. Review the mapping below and adjust if needed.
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Product Field</th>
+                                <th>Excel Column</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for field, column in column_mapping.items %}
+                            <tr>
+                                <td>
+                                    <strong>{{ field|title }}</strong>
+                                    {% if field == 'name' or field == 'sku' or field == 'category' %}
+                                        <span class="badge bg-danger ms-2">Required</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ column }}</td>
+                                <td>
+                                    <span class="badge bg-success">
+                                        <i class="fas fa-check me-1"></i>Detected
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-eye me-2"></i>
+                    Sample Data Preview
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Showing first 3 rows of your data:</p>
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped">
+                        <thead>
+                            <tr>
+                                {% for field, column in column_mapping.items %}
+                                <th>{{ field|title }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in sample_data %}
+                            <tr>
+                                {% for field, column in column_mapping.items %}
+                                <td>
+                                    {% if column in row %}
+                                        {{ row|get_item:column|default:"" }}
+                                    {% else %}
+                                        <em class="text-muted">Not mapped</em>
+                                    {% endif %}
+                                </td>
+                                {% endfor %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-cogs me-2"></i>
+                    Import Settings
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{% url 'inventory:product_import_confirm' %}">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="ai_auto_fill" name="ai_auto_fill" value="true" checked>
+                            <label class="form-check-label" for="ai_auto_fill">
+                                <strong>AI Auto-Fill</strong>
+                            </label>
+                        </div>
+                        <small class="text-muted">
+                            Automatically fill missing fields using AI (SKU generation, descriptions, categories, etc.)
+                        </small>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="skip_duplicates" name="skip_duplicates" value="true">
+                            <label class="form-check-label" for="skip_duplicates">
+                                <strong>Skip Duplicates</strong>
+                            </label>
+                        </div>
+                        <small class="text-muted">
+                            Skip products with existing SKUs instead of showing errors
+                        </small>
+                    </div>
+
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Total Rows:</strong> {{ total_rows }} products will be imported
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-upload me-2"></i>
+                            Start Import
+                        </button>
+                        <a href="{% url 'inventory:product_import_excel' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-2"></i>
+                            Cancel Import
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-robot me-2"></i>
+                    AI Features
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <i class="fas fa-magic text-primary me-2"></i>
+                        <strong>Smart Column Detection</strong><br>
+                        <small class="text-muted">Automatically maps your Excel columns to product fields</small>
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-tags text-success me-2"></i>
+                        <strong>Auto Categorization</strong><br>
+                        <small class="text-muted">Categorizes products based on their names</small>
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-barcode text-info me-2"></i>
+                        <strong>SKU Generation</strong><br>
+                        <small class="text-muted">Generates unique SKUs for products without them</small>
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-dollar-sign text-warning me-2"></i>
+                        <strong>Price Estimation</strong><br>
+                        <small class="text-muted">Estimates missing prices based on product data</small>
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-file-alt text-secondary me-2"></i>
+                        <strong>Description Generation</strong><br>
+                        <small class="text-muted">Creates descriptions for products without them</small>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-lightbulb me-2"></i>
+                    Tips
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        Enable AI Auto-Fill for best results
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        Review the column mapping before importing
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        Check sample data to ensure accuracy
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        Use Skip Duplicates if you're updating existing data
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

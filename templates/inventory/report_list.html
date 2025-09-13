@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block title %}Reports - AI Inventory Management{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">
+                <i class="fas fa-chart-bar me-2"></i>
+                Reports
+            </h1>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-boxes text-primary" style="font-size: 3rem;"></i>
+                <h5 class="card-title mt-3">Inventory Summary</h5>
+                <p class="card-text">Get an overview of your current inventory levels, values, and stock status.</p>
+                <a href="{% url 'inventory:inventory_summary_report' %}" class="btn btn-primary">
+                    <i class="fas fa-chart-pie me-2"></i>
+                    View Report
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-exchange-alt text-success" style="font-size: 3rem;"></i>
+                <h5 class="card-title mt-3">Transaction Report</h5>
+                <p class="card-text">Analyze your transaction history, sales trends, and movement patterns.</p>
+                <a href="{% url 'inventory:transaction_report' %}" class="btn btn-success">
+                    <i class="fas fa-chart-line me-2"></i>
+                    View Report
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-exclamation-triangle text-warning" style="font-size: 3rem;"></i>
+                <h5 class="card-title mt-3">Low Stock Report</h5>
+                <p class="card-text">Identify products that need reordering and track stock levels.</p>
+                <a href="{% url 'inventory:low_stock_report' %}" class="btn btn-warning">
+                    <i class="fas fa-chart-bar me-2"></i>
+                    View Report
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Report Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-chart-pie me-2"></i>Inventory Summary Report</h6>
+                        <ul class="text-muted">
+                            <li>Total products and categories</li>
+                            <li>Current stock levels</li>
+                            <li>Inventory value calculations</li>
+                            <li>Stock status overview</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-chart-line me-2"></i>Transaction Report</h6>
+                        <ul class="text-muted">
+                            <li>Sales and purchase trends</li>
+                            <li>Revenue analysis</li>
+                            <li>Transaction volume</li>
+                            <li>Product movement patterns</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-exclamation-triangle me-2"></i>Low Stock Report</h6>
+                        <ul class="text-muted">
+                            <li>Products below reorder level</li>
+                            <li>Stock alerts and warnings</li>
+                            <li>Reorder recommendations</li>
+                            <li>Critical inventory items</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-download me-2"></i>Export Options</h6>
+                        <ul class="text-muted">
+                            <li>PDF format for printing</li>
+                            <li>Excel format for analysis</li>
+                            <li>CSV format for data import</li>
+                            <li>Email delivery options</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

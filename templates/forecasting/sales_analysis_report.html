@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Sales Analysis Report{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title">Sales Analysis Report</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Sales Analysis Report:</strong> This report provides comprehensive analysis of sales trends, 
+                        patterns, and performance metrics across different time periods and products.
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="card bg-primary text-white">
+                                <div class="card-body text-center">
+                                    <h6>Total Sales</h6>
+                                    <h4>$125,450</h4>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-success text-white">
+                                <div class="card-body text-center">
+                                    <h6>Units Sold</h6>
+                                    <h4>2,847</h4>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-warning text-white">
+                                <div class="card-body text-center">
+                                    <h6>Avg. Order Value</h6>
+                                    <h4>$44.08</h4>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-info text-white">
+                                <div class="card-body text-center">
+                                    <h6>Growth Rate</h6>
+                                    <h4>+12.5%</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Top Performing Products</h5>
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Product</th>
+                                            <th>Units Sold</th>
+                                            <th>Revenue</th>
+                                            <th>Growth</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Product A</td>
+                                            <td>450</td>
+                                            <td>$22,500</td>
+                                            <td><span class="badge bg-success">+15%</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Product B</td>
+                                            <td>380</td>
+                                            <td>$19,000</td>
+                                            <td><span class="badge bg-success">+8%</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Product C</td>
+                                            <td>320</td>
+                                            <td>$16,000</td>
+                                            <td><span class="badge bg-warning">+2%</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Sales Trend</h5>
+                            <div class="alert alert-info">
+                                <i class="fas fa-chart-line"></i>
+                                <strong>Chart Placeholder:</strong> This area would display a line chart showing sales trends over time.
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="row">
+                        <div class="col-12">
+                            <h5>Monthly Sales Breakdown</h5>
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Month</th>
+                                            <th>Units Sold</th>
+                                            <th>Revenue</th>
+                                            <th>Avg. Order Value</th>
+                                            <th>Growth</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>January</td>
+                                            <td>245</td>
+                                            <td>$12,250</td>
+                                            <td>$50.00</td>
+                                            <td><span class="badge bg-success">+10%</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>February</td>
+                                            <td>280</td>
+                                            <td>$14,000</td>
+                                            <td>$50.00</td>
+                                            <td><span class="badge bg-success">+14%</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>March</td>
+                                            <td>310</td>
+                                            <td>$15,500</td>
+                                            <td>$50.00</td>
+                                            <td><span class="badge bg-success">+11%</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .card {
+        margin-bottom: 1rem;
+    }
+    
+    .table th {
+        background-color: #f8f9fa;
+        border-top: none;
+    }
+    
+    .badge {
+        font-size: 0.75em;
+    }
+</style>
+{% endblock %} 

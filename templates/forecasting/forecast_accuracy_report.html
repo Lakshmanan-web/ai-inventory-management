@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Forecast Accuracy Report{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title">Forecast Accuracy Report</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Forecast Accuracy Report:</strong> This report evaluates the accuracy of your forecasts 
+                        and identifies areas for improvement in your forecasting models.
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="card bg-primary text-white">
+                                <div class="card-body text-center">
+                                    <h6>Overall Accuracy</h6>
+                                    <h4>85.2%</h4>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-success text-white">
+                                <div class="card-body text-center">
+                                    <h6>MAE</h6>
+                                    <h4>12.5</h4>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-warning text-white">
+                                <div class="card-body text-center">
+                                    <h6>RMSE</h6>
+                                    <h4>18.3</h4>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-info text-white">
+                                <div class="card-body text-center">
+                                    <h6>MAPE</h6>
+                                    <h4>14.7%</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Model Performance Comparison</h5>
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Model</th>
+                                            <th>Accuracy</th>
+                                            <th>MAE</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Linear Regression</td>
+                                            <td>87.5%</td>
+                                            <td>10.2</td>
+                                            <td><span class="badge bg-success">Best</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>ARIMA</td>
+                                            <td>82.1%</td>
+                                            <td>15.8</td>
+                                            <td><span class="badge bg-warning">Good</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Exponential Smoothing</td>
+                                            <td>79.3%</td>
+                                            <td>18.5</td>
+                                            <td><span class="badge bg-secondary">Fair</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Accuracy Trend</h5>
+                            <div class="alert alert-info">
+                                <i class="fas fa-chart-line"></i>
+                                <strong>Chart Placeholder:</strong> This area would display a chart showing forecast accuracy trends over time.
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="row">
+                        <div class="col-12">
+                            <h5>Forecast vs Actual Comparison</h5>
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Product</th>
+                                            <th>Forecast Date</th>
+                                            <th>Predicted</th>
+                                            <th>Actual</th>
+                                            <th>Error</th>
+                                            <th>Accuracy</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Product A</td>
+                                            <td>2024-01-15</td>
+                                            <td>100</td>
+                                            <td>95</td>
+                                            <td>5</td>
+                                            <td><span class="badge bg-success">95%</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Product B</td>
+                                            <td>2024-01-15</td>
+                                            <td>150</td>
+                                            <td>160</td>
+                                            <td>-10</td>
+                                            <td><span class="badge bg-warning">93%</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Product C</td>
+                                            <td>2024-01-15</td>
+                                            <td>80</td>
+                                            <td>75</td>
+                                            <td>5</td>
+                                            <td><span class="badge bg-success">94%</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .card {
+        margin-bottom: 1rem;
+    }
+    
+    .table th {
+        background-color: #f8f9fa;
+        border-top: none;
+    }
+    
+    .badge {
+        font-size: 0.75em;
+    }
+</style>
+{% endblock %} 

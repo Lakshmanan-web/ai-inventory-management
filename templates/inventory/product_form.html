@@ -1,0 +1,312 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% load static %}
+
+{% block title %}{{ title }} - AI Inventory Management{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/barcode_scanner.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">
+                <i class="fas fa-edit me-2"></i>
+                {{ title }}
+            </h1>
+            <a href="{% url 'inventory:product_list' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>
+                Back to Products
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-box me-2"></i>
+                    Product Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6">
+                            {{ form.name|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.sku|as_crispy_field }}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            {{ form.category|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.barcode.id_for_label }}" class="form-label">{{ form.barcode.label }}</label>
+                                <div class="input-group">
+                            {{ form.barcode }}
+                            <button type="button" class="btn btn-outline-primary" id="scan-barcode-btn">
+                                <i class="fas fa-camera me-2"></i>
+                                Camera Scan
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" id="toggle-external-scanner" title="Toggle External Scanner">
+                                <i class="fas fa-barcode me-2"></i>
+                                <span id="external-scanner-status">External: ON</span>
+                            </button>
+                            <button type="button" class="btn btn-outline-success" id="smartphone-scanner-toggle">
+                                <i class="fas fa-mobile-alt me-2"></i>
+                                Smartphone
+                            </button>
+                        </div>
+                                {% if form.barcode.help_text %}
+                                    <div class="form-text">{{ form.barcode.help_text }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            {{ form.unit_price|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.cost_price|as_crispy_field }}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            {{ form.reorder_level|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.is_active|as_crispy_field }}
+                        </div>
+                    </div>
+                    
+                    {{ form.description|as_crispy_field }}
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'inventory:product_list' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-2"></i>
+                            Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>
+                            Save Product
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Help
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <h6><i class="fas fa-lightbulb me-2"></i>Tips:</h6>
+                    <ul class="mb-0">
+                        <li>SKU should be unique for each product</li>
+                        <li>Reorder level triggers low stock alerts</li>
+                        <li>Barcode is optional but useful for scanning</li>
+                        <li>Unit price is the selling price</li>
+                        <li>Cost price is the purchase price</li>
+                    </ul>
+                </div>
+                
+                {% if product %}
+                <div class="alert alert-warning">
+                    <h6><i class="fas fa-exclamation-triangle me-2"></i>Note:</h6>
+                    <p class="mb-0">Editing this product will not affect existing transactions or stock records.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Barcode Scanner Modal -->
+<div class="modal fade" id="barcodeScannerModal" tabindex="-1" aria-labelledby="barcodeScannerModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="barcodeScannerModalLabel">Barcode Scanner</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="scanner-container">
+                    <video id="scanner-video" autoplay playsinline></video>
+                    <div id="scanner-overlay">
+                        <div id="scanner-line"></div>
+                    </div>
+                </div>
+                <div id="scanner-controls">
+                    <button type="button" class="btn btn-secondary" id="toggle-flashlight">
+                        <i class="fas fa-flashlight"></i> Toggle Flash
+                    </button>
+                    <button type="button" class="btn btn-danger" id="stop-scanner">
+                        <i class="fas fa-stop"></i> Stop Scanner
+                    </button>
+                </div>
+                <div id="scanner-result" class="mt-3"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Smartphone Scanner Modal -->
+<div class="modal fade" id="smartphoneScannerModal" tabindex="-1" aria-labelledby="smartphoneScannerModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="smartphoneScannerModalLabel">
+                    <i class="fas fa-mobile-alt me-2"></i>Smartphone Scanner
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="text-center">
+                            <h6>Scan QR Code with Your Smartphone</h6>
+                            <div id="smartphone-qr-container" class="qr-container mb-3">
+                                <!-- QR code will be generated here -->
+                            </div>
+                            <p class="text-muted small">Open your smartphone camera and scan the QR code above</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="connection-status-panel">
+                            <h6>Connection Status</h6>
+                            <div id="smartphone-connection-status" class="status-display">
+                                <span class="status-indicator waiting"></span>
+                                <span class="status-text">Waiting for connection...</span>
+                            </div>
+                            <div class="mt-3">
+                                <small class="text-muted">Instructions:</small>
+                                <ol class="small text-muted">
+                                    <li>Scan the QR code with your smartphone</li>
+                                    <li>Allow camera access when prompted</li>
+                                    <li>Point your phone at barcodes to scan</li>
+                                    <li>Scanned barcodes will appear here automatically</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Tip:</strong> Keep this window open while scanning with your smartphone. 
+                            The connection will remain active as long as both devices are connected.
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="refresh-qr-btn">
+                    <i class="fas fa-sync-alt me-2"></i>Refresh QR Code
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% load static %}
+<!-- QuaggaJS Barcode Scanner Library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/quagga/0.12.1/quagga.min.js"></script>
+<!-- Barcode Scanner Module -->
+<script src="{% static 'js/barcode_scanner.js' %}"></script>
+<script src="{% static 'js/smartphone_scanner.js' %}"></script>
+<script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize barcode scanner
+            if (typeof BarcodeScanner !== 'undefined') {
+                window.barcodeScanner = new BarcodeScanner();
+            }
+            
+            // Initialize smartphone scanner
+            if (typeof SmartphoneScanner !== 'undefined') {
+                window.smartphoneScanner = new SmartphoneScanner();
+            }
+            
+            // Initialize barcode scanner button
+            const scanButton = document.getElementById('scan-barcode-btn');
+            if (scanButton && window.barcodeScanner) {
+                scanButton.addEventListener('click', function() {
+                    window.barcodeScanner.openScanner();
+                });
+            }
+            
+            // Initialize external scanner toggle
+            const toggleButton = document.getElementById('toggle-external-scanner');
+            const statusSpan = document.getElementById('external-scanner-status');
+            
+            if (toggleButton && statusSpan && window.barcodeScanner) {
+                let isEnabled = true;
+                
+                toggleButton.addEventListener('click', function() {
+                    isEnabled = !isEnabled;
+                    window.barcodeScanner.setExternalScannerEnabled(isEnabled);
+                    
+                    // Update button appearance
+                    if (isEnabled) {
+                        toggleButton.className = 'btn btn-outline-secondary';
+                        statusSpan.textContent = 'External: ON';
+                        toggleButton.title = 'Disable External Scanner';
+                    } else {
+                        toggleButton.className = 'btn btn-outline-danger';
+                        statusSpan.textContent = 'External: OFF';
+                        toggleButton.title = 'Enable External Scanner';
+                    }
+                });
+            }
+            
+            // Smartphone scanner toggle functionality
+            const smartphoneToggle = document.getElementById('smartphone-scanner-toggle');
+            if (smartphoneToggle) {
+                smartphoneToggle.addEventListener('click', function() {
+                    const modal = new bootstrap.Modal(document.getElementById('smartphoneScannerModal'));
+                    modal.show();
+                    
+                    // Initialize smartphone scanner when modal opens
+                    if (window.smartphoneScanner) {
+                        window.smartphoneScanner.createQRCode();
+                    }
+                });
+            }
+            
+            // Refresh QR code button
+            const refreshQRBtn = document.getElementById('refresh-qr-btn');
+            if (refreshQRBtn) {
+                refreshQRBtn.addEventListener('click', function() {
+                    if (window.smartphoneScanner) {
+                        window.smartphoneScanner.sessionId = window.smartphoneScanner.generateSessionId();
+                        window.smartphoneScanner.setupConnectionUrl();
+                        window.smartphoneScanner.createQRCode();
+                        window.smartphoneScanner.showNotification('QR Code refreshed', 'success');
+                    }
+                });
+            }
+        });
+    </script>
+{% endblock %}

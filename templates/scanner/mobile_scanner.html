@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mobile Barcode Scanner</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: white;
+        }
+
+        .header {
+            padding: 20px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #4CAF50;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .scanner-container {
+            flex: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .camera-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .camera-preview {
+            width: 100%;
+            max-width: 400px;
+            height: 300px;
+            background: #000;
+            border-radius: 10px;
+            margin: 0 auto 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .camera-preview video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .scan-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200px;
+            height: 200px;
+            border: 2px solid #4CAF50;
+            border-radius: 10px;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5);
+        }
+
+        .scan-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #4CAF50;
+            animation: scan 2s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+
+        .control-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+
+        .btn-primary {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .manual-input {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .manual-input h3 {
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .manual-input input {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .scan-history {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .scan-history h3 {
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .history-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #4CAF50;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateX(-50%) translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(-50%) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .notification.error {
+            background: #f44336;
+        }
+
+        .notification.warning {
+            background: #ff9800;
+        }
+
+        @media (max-width: 480px) {
+            .header {
+                padding: 15px;
+            }
+
+            .scanner-container {
+                padding: 15px;
+            }
+
+            .camera-preview {
+                height: 250px;
+            }
+
+            .control-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📱 Mobile Barcode Scanner</h1>
+        <div class="connection-status">
+            <div class="status-dot"></div>
+            <span id="connection-status">Connected to Inventory System</span>
+        </div>
+    </div>
+
+    <div class="scanner-container">
+        <div class="camera-section">
+            <div class="camera-preview" id="camera-preview">
+                <video id="camera-video" autoplay playsinline></video>
+                <div class="scan-overlay">
+                    <div class="scan-line"></div>
+                </div>
+            </div>
+            
+            <div class="control-buttons">
+                <button class="btn btn-primary" id="start-scan-btn">Start Scanning</button>
+                <button class="btn btn-secondary" id="toggle-flash-btn">Flash On/Off</button>
+                <button class="btn btn-secondary" id="switch-camera-btn">Switch Camera</button>
+            </div>
+            
+            <!-- Scan Results -->
+            <div id="scan-result" class="mt-3"></div>
+        </div>
+
+        <div class="manual-input">
+            <h3>Manual Entry</h3>
+            <div class="input-group">
+                <input type="text" id="manual-barcode" placeholder="Enter barcode manually">
+                <button class="btn btn-primary" id="send-manual-btn">Send</button>
+            </div>
+        </div>
+
+        <div class="scan-history">
+            <h3>Recent Scans</h3>
+            <div id="history-list">
+                <!-- History items will be added here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/quagga@0.12.1/dist/quagga.min.js"></script>
+    <script>
+        class MobileBarcodeScanner {
+            constructor() {
+                this.sessionId = this.getSessionId();
+                this.isScanning = false;
+                this.stream = null;
+                this.scanHistory = [];
+                this.init();
+            }
+
+            getSessionId() {
+                const path = window.location.pathname;
+                return path.split('/').pop();
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.notifyConnection();
+                this.startHeartbeat();
+            }
+
+            setupEventListeners() {
+                document.getElementById('start-scan-btn').addEventListener('click', () => {
+                    this.toggleScanning();
+                });
+
+                document.getElementById('send-manual-btn').addEventListener('click', () => {
+                    this.sendManualBarcode();
+                });
+
+                document.getElementById('manual-barcode').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        this.sendManualBarcode();
+                    }
+                });
+
+                document.getElementById('toggle-flash-btn').addEventListener('click', () => {
+                    this.toggleFlash();
+                });
+
+                document.getElementById('switch-camera-btn').addEventListener('click', () => {
+                    this.switchCamera();
+                });
+            }
+
+            async notifyConnection() {
+                if (!this.sessionId) {
+                    console.error('No session ID available');
+                    return;
+                }
+                
+                try {
+                    const response = await fetch(`/scanner/connect/${this.sessionId}/`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            deviceInfo: navigator.userAgent,
+                            timestamp: new Date().toISOString()
+                        })
+                    });
+                    
+                    if (response.ok) {
+                        this.showNotification('Connected to inventory system', 'success');
+                    }
+                } catch (error) {
+                    this.showNotification('Connection failed', 'error');
+                }
+            }
+
+            startHeartbeat() {
+                setInterval(() => {
+                    this.sendHeartbeat();
+                }, 5000);
+            }
+
+            async sendHeartbeat() {
+                if (!this.sessionId) {
+                    return;
+                }
+                
+                try {
+                    await fetch(`/scanner/heartbeat/${this.sessionId}/`, {
+                        method: 'POST'
+                    });
+                } catch (error) {
+                    console.log('Heartbeat failed:', error);
+                }
+            }
+
+            async toggleScanning() {
+                if (this.isScanning) {
+                    this.stopScanning();
+                } else {
+                    await this.startScanning();
+                }
+            }
+
+            async startScanning() {
+                try {
+                    const video = document.getElementById('camera-video');
+                    this.stream = await navigator.mediaDevices.getUserMedia({
+                        video: {
+                            facingMode: 'environment',
+                            width: { ideal: 1280 },
+                            height: { ideal: 720 }
+                        }
+                    });
+                    
+                    video.srcObject = this.stream;
+                    
+                    Quagga.init({
+                        inputStream: {
+                            name: "Live",
+                            type: "LiveStream",
+                            target: video
+                        },
+                        decoder: {
+                            readers: ["code_128_reader", "ean_reader", "ean_8_reader", "code_39_reader"]
+                        }
+                    }, (err) => {
+                        if (err) {
+                            this.showNotification('Camera initialization failed', 'error');
+                            return;
+                        }
+                        Quagga.start();
+                        this.isScanning = true;
+                        document.getElementById('start-scan-btn').textContent = 'Stop Scanning';
+                    });
+
+                    Quagga.onDetected((data) => {
+                        this.onBarcodeDetected(data.codeResult.code);
+                    });
+
+                } catch (error) {
+                    this.showNotification('Camera access denied', 'error');
+                }
+            }
+
+            stopScanning() {
+                if (this.stream) {
+                    this.stream.getTracks().forEach(track => track.stop());
+                }
+                Quagga.stop();
+                this.isScanning = false;
+                document.getElementById('start-scan-btn').textContent = 'Start Scanning';
+            }
+
+            async onBarcodeDetected(barcode) {
+                this.addToHistory(barcode);
+                await this.sendBarcode(barcode);
+                this.showNotification(`Scanned: ${barcode}`, 'success');
+            }
+
+            async sendManualBarcode() {
+                const input = document.getElementById('manual-barcode');
+                const barcode = input.value.trim();
+                
+                if (barcode) {
+                    this.addToHistory(barcode);
+                    await this.sendBarcode(barcode);
+                    input.value = '';
+                    this.showNotification(`Sent: ${barcode}`, 'success');
+                }
+            }
+
+            async sendBarcode(barcode) {
+                if (!this.sessionId) {
+                    this.showNotification('No session ID available', 'error');
+                    return;
+                }
+                
+                try {
+                    await fetch(`/scanner/barcode/${this.sessionId}/`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            barcode: barcode,
+                            timestamp: new Date().toISOString()
+                        })
+                    });
+                } catch (error) {
+                    this.showNotification('Failed to send barcode', 'error');
+                }
+            }
+
+            addToHistory(barcode) {
+                this.scanHistory.unshift({
+                    barcode: barcode,
+                    timestamp: new Date().toLocaleTimeString()
+                });
+                
+                if (this.scanHistory.length > 10) {
+                    this.scanHistory.pop();
+                }
+                
+                this.updateHistoryDisplay();
+            }
+
+            updateHistoryDisplay() {
+                const historyList = document.getElementById('history-list');
+                historyList.innerHTML = this.scanHistory.map(item => `
+                    <div class="history-item">
+                        <span>${item.barcode}</span>
+                        <small>${item.timestamp}</small>
+                    </div>
+                `).join('');
+            }
+
+            toggleFlash() {
+                // Flash toggle implementation would depend on browser support
+                this.showNotification('Flash toggle not supported on all devices', 'warning');
+            }
+
+            switchCamera() {
+                // Camera switching implementation
+                this.showNotification('Camera switching not implemented yet', 'warning');
+            }
+
+            showNotification(message, type = 'success') {
+                const notification = document.createElement('div');
+                notification.className = `notification ${type}`;
+                notification.textContent = message;
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 3000);
+            }
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new MobileBarcodeScanner();
+        });
+    </script>
+</body>
+</html>

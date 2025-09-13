@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ title }} - AI Inventory Management{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">
+                <i class="fas fa-exchange-alt me-2"></i>
+                {{ title }}
+            </h1>
+            <a href="{% url 'inventory:transaction_list' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>
+                Back to Transactions
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-exchange-alt me-2"></i>
+                    Transaction Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6">
+                            {{ form.product|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.transaction_type|as_crispy_field }}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            {{ form.quantity|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.unit_price|as_crispy_field }}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            {{ form.reference_number|as_crispy_field }}
+                        </div>
+                    </div>
+                    
+                    {{ form.notes|as_crispy_field }}
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'inventory:transaction_list' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-2"></i>
+                            Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>
+                            Save Transaction
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Help
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <h6><i class="fas fa-lightbulb me-2"></i>Transaction Types:</h6>
+                    <ul class="mb-0">
+                        <li><strong>Stock In:</strong> Adding inventory</li>
+                        <li><strong>Stock Out:</strong> Selling/removing inventory</li>
+                        <li><strong>Adjustment:</strong> Correcting stock levels</li>
+                        <li><strong>Return:</strong> Customer returns</li>
+                    </ul>
+                </div>
+                
+                <div class="alert alert-warning">
+                    <h6><i class="fas fa-exclamation-triangle me-2"></i>Note:</h6>
+                    <p class="mb-0">Transactions will automatically update stock levels.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function updateUnitPrice(productId) {
+    if (productId) {
+        fetch(`/inventory/api/products/${productId}/`)
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('id_unit_price').value = data.unit_price;
+            });
+    }
+}
+</script>
+{% endblock %} 

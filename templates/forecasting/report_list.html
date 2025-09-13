@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Forecast Reports{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title">Forecast Reports</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-chart-bar fa-3x text-primary mb-3"></i>
+                                    <h5 class="card-title">Sales Analysis</h5>
+                                    <p class="card-text">Analyze sales trends, patterns, and performance metrics across different time periods.</p>
+                                    <a href="{% url 'forecasting:sales_analysis' %}" class="btn btn-primary">
+                                        <i class="fas fa-chart-bar"></i> View Report
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-bullseye fa-3x text-success mb-3"></i>
+                                    <h5 class="card-title">Forecast Accuracy</h5>
+                                    <p class="card-text">Evaluate the accuracy of your forecasts and identify areas for improvement.</p>
+                                    <a href="{% url 'forecasting:forecast_accuracy' %}" class="btn btn-success">
+                                        <i class="fas fa-bullseye"></i> View Report
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-calendar-alt fa-3x text-warning mb-3"></i>
+                                    <h5 class="card-title">Seasonal Analysis</h5>
+                                    <p class="card-text">Identify seasonal patterns and trends in your sales data.</p>
+                                    <a href="{% url 'forecasting:seasonal_analysis' %}" class="btn btn-warning">
+                                        <i class="fas fa-calendar-alt"></i> View Report
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .card {
+        transition: transform 0.2s;
+    }
+    
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    
+    .card-body {
+        padding: 2rem;
+    }
+    
+    .btn {
+        margin-top: 1rem;
+    }
+</style>
+{% endblock %} 

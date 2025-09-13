@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% load inventory_extras %}
+
+{% block title %}Confirm Excel Import{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Confirm Excel Import</h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h5>Import Summary</h5>
+                        <p>Total rows to import: <strong>{{ total_rows }}</strong></p>
+                        <p>Column mapping detected by AI:</p>
+                        <ul>
+                            {% for field, column in column_mapping.items %}
+                                <li><strong>{{ field|title }}:</strong> {{ column }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    <h5>Sample Data Preview</h5>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-sm">
+                            <thead>
+                                <tr>
+                                    {% for field, column in column_mapping.items %}
+                                        <th>{{ field|title }}</th>
+                                    {% endfor %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in sample_data %}
+                                    <tr>
+                                        {% for field, column in column_mapping.items %}
+                                            <td>{{ row|get_item:column|default:"-" }}</td>
+                                        {% endfor %}
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="ai_auto_fill" name="ai_auto_fill" value="true" checked>
+                                    <label class="form-check-label" for="ai_auto_fill">
+                                        Enable AI auto-fill for missing data
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="skip_duplicates" name="skip_duplicates" value="true" checked>
+                                    <label class="form-check-label" for="skip_duplicates">
+                                        Skip duplicate products (by SKU)
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-upload"></i> Import Products
+                            </button>
+                            <a href="{% url 'inventory:product_import_excel' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

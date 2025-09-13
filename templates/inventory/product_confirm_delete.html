@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Product - AI Inventory Management{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">
+                <i class="fas fa-trash me-2"></i>
+                Delete Product
+            </h1>
+            <a href="{% url 'inventory:product_detail' product.pk %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>
+                Back to Product
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Confirm Deletion
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <h6><i class="fas fa-exclamation-triangle me-2"></i>Warning:</h6>
+                    <p class="mb-0">This action will deactivate the product instead of permanently deleting it. The product will no longer appear in active listings but can be reactivated later.</p>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Product Name:</strong> {{ product.name }}</p>
+                        <p><strong>SKU:</strong> {{ product.sku }}</p>
+                        <p><strong>Category:</strong> {{ product.category.name }}</p>
+                        <p><strong>Current Stock:</strong> {{ product.current_stock }} units</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Unit Price:</strong> ${{ product.unit_price }}</p>
+                        <p><strong>Cost Price:</strong> ${{ product.cost_price }}</p>
+                        <p><strong>Reorder Level:</strong> {{ product.reorder_level }} units</p>
+                        <p><strong>Status:</strong> 
+                            <span class="badge bg-{% if product.is_active %}success{% else %}danger{% endif %}">
+                                {{ product.is_active|yesno:"Active,Inactive" }}
+                            </span>
+                        </p>
+                    </div>
+                </div>
+                
+                {% if product.description %}
+                <div class="mt-3">
+                    <p><strong>Description:</strong></p>
+                    <p class="text-muted">{{ product.description }}</p>
+                </div>
+                {% endif %}
+                
+                <div class="alert alert-info">
+                    <h6><i class="fas fa-info-circle me-2"></i>Impact:</h6>
+                    <ul class="mb-0">
+                        <li>The product will be marked as inactive</li>
+                        <li>Existing transactions and stock records will be preserved</li>
+                        <li>The product can be reactivated later if needed</li>
+                        <li>No data will be permanently deleted</li>
+                    </ul>
+                </div>
+                
+                <form method="post" class="mt-4">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'inventory:product_detail' product.pk %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-2"></i>
+                            Cancel
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash me-2"></i>
+                            Deactivate Product
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

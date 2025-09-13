@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered Inventory Management System</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 100px 0;
+        }
+        .feature-card {
+            border: none;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            border-radius: 0.5rem;
+            transition: transform 0.2s;
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+        .feature-icon {
+            font-size: 3rem;
+            color: #667eea;
+        }
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}">
+                <i class="fas fa-robot me-2"></i>
+                AI Inventory
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="{% url 'login' %}">Login</a>
+                <a class="btn btn-primary" href="{% url 'users:register' %}">Get Started</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <h1 class="display-4 fw-bold mb-4">
+                        AI-Powered Inventory Management for MSMEs
+                    </h1>
+                    <p class="lead mb-4">
+                        Streamline your inventory operations with intelligent forecasting, 
+                        real-time tracking, and automated alerts. Designed specifically for 
+                        Micro, Small, and Medium Enterprises.
+                    </p>
+                    <div class="d-flex gap-3">
+                        <a href="{% url 'users:register' %}" class="btn btn-light btn-lg">
+                            <i class="fas fa-rocket me-2"></i>
+                            Start Free Trial
+                        </a>
+                        <a href="#features" class="btn btn-outline-light btn-lg">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Learn More
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-6 text-center">
+                    <i class="fas fa-robot" style="font-size: 15rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-5">
+        <div class="container">
+            <div class="row text-center mb-5">
+                <div class="col-12">
+                    <h2 class="display-5 fw-bold mb-3">Key Features</h2>
+                    <p class="lead text-muted">Everything you need to manage your inventory efficiently</p>
+                </div>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6">
+                    <div class="card feature-card h-100">
+                        <div class="card-body text-center p-4">
+                            <div class="feature-icon mb-3">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <h5 class="card-title">AI Forecasting</h5>
+                            <p class="card-text">
+                                Predict future demand using advanced machine learning models 
+                                including Facebook Prophet and ARIMA algorithms.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 col-md-6">
+                    <div class="card feature-card h-100">
+                        <div class="card-body text-center p-4">
+                            <div class="feature-icon mb-3">
+                                <i class="fas fa-boxes"></i>
+                            </div>
+                            <h5 class="card-title">Real-time Tracking</h5>
+                            <p class="card-text">
+                                Monitor inventory levels in real-time with automated 
+                                alerts for low stock and expiry warnings.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 col-md-6">
+                    <div class="card feature-card h-100">
+                        <div class="card-body text-center p-4">
+                            <div class="feature-icon mb-3">
+                                <i class="fas fa-chart-bar"></i>
+                            </div>
+                            <h5 class="card-title">Analytics & Reports</h5>
+                            <p class="card-text">
+                                Generate comprehensive reports and analytics to 
+                                make data-driven business decisions.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 col-md-6">
+                    <div class="card feature-card h-100">
+                        <div class="card-body text-center p-4">
+                            <div class="feature-icon mb-3">
+                                <i class="fas fa-mobile-alt"></i>
+                            </div>
+                            <h5 class="card-title">Mobile Friendly</h5>
+                            <p class="card-text">
+                                Access your inventory data anywhere with our 
+                                responsive mobile and web interface.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 col-md-6">
+                    <div class="card feature-card h-100">
+                        <div class="card-body text-center p-4">
+                            <div class="feature-icon mb-3">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <h5 class="card-title">Role-based Access</h5>
+                            <p class="card-text">
+                                Manage team permissions with admin, manager, 
+                                and staff roles for secure collaboration.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 col-md-6">
+                    <div class="card feature-card h-100">
+                        <div class="card-body text-center p-4">
+                            <div class="feature-icon mb-3">
+                                <i class="fas fa-file-csv"></i>
+                            </div>
+                            <h5 class="card-title">Bulk Import/Export</h5>
+                            <p class="card-text">
+                                Import and export data in CSV format for 
+                                easy integration with existing systems.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Benefits Section -->
+    <section class="bg-light py-5">
+        <div class="container">
+            <div class="row text-center mb-5">
+                <div class="col-12">
+                    <h2 class="display-5 fw-bold mb-3">Expected Outcomes</h2>
+                    <p class="lead text-muted">Transform your business with AI-powered inventory management</p>
+                </div>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-lg-3 col-md-6 text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-percentage text-primary" style="font-size: 3rem;"></i>
+                    </div>
+                    <h4 class="fw-bold">70-90%</h4>
+                    <p class="text-muted">Improve inventory accuracy</p>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-chart-line text-success" style="font-size: 3rem;"></i>
+                    </div>
+                    <h4 class="fw-bold">50%</h4>
+                    <p class="text-muted">Reduce stock-out losses</p>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-mobile-alt text-info" style="font-size: 3rem;"></i>
+                    </div>
+                    <h4 class="fw-bold">100%</h4>
+                    <p class="text-muted">Digital adoption rate</p>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-brain text-warning" style="font-size: 3rem;"></i>
+                    </div>
+                    <h4 class="fw-bold">AI-Driven</h4>
+                    <p class="text-muted">Data-driven decisions</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-5">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8 text-center">
+                    <h2 class="display-6 fw-bold mb-4">Ready to Transform Your Inventory Management?</h2>
+                    <p class="lead mb-4">
+                        Join thousands of MSMEs who have already improved their efficiency 
+                        and profitability with our AI-powered solution.
+                    </p>
+                    <a href="{% url 'users:register' %}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-rocket me-2"></i>
+                        Get Started Today
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5><i class="fas fa-robot me-2"></i>AI Inventory</h5>
+                    <p class="text-muted">Empowering MSMEs with intelligent inventory management solutions.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="text-muted mb-0">&copy; 2024 AI Inventory Management System. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html> 
